@@ -1,0 +1,52 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: ledger-engine
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/ledger}
+    username: ${DB_USERNAME:ledger}
+    password: ${DB_PASSWORD:ledger}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none          # schema is owned by Flyway
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+jwt:
+  # MUST be overridden in any real deployment (>= 32 bytes).
+  secret: ${JWT_SECRET:change-me-change-me-change-me-change-me-0123456789}
+  expiration-ms: ${JWT_EXPIRATION_MS:3600000}
+
+ledger:
+  fee:
+    rate: ${LEDGER_FEE_RATE:0}      # e.g. 0.0100 = 1% fee credited to SYS-FEE-<CCY> on P2P transfers
+  retry:
+    max-attempts: ${LEDGER_RETRY_MAX_ATTEMPTS:3}
+  reconciliation:
+    outlier-z-score: 3.0
+    min-history: 5
+    rolling-window: 20
+    burst-window-seconds: 60
+    burst-count: 5
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

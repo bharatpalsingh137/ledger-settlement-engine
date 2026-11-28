@@ -1,0 +1,42 @@
+# Test configuration. Shadows src/main/resources/application.yml during `mvn test`.
+# Defaults to an in-memory H2 database (offline / CI friendly). To run against PostgreSQL:
+#   TEST_DB_URL=jdbc:postgresql://localhost:5432/ledger TEST_DB_USERNAME=ledger TEST_DB_PASSWORD=ledger \
+#   TEST_FLYWAY_ENABLED=true TEST_DDL_AUTO=none mvn test
+spring:
+  datasource:
+    url: ${TEST_DB_URL:jdbc:h2:mem:ledger-test;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=10000}
+    username: ${TEST_DB_USERNAME:sa}
+    password: ${TEST_DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: ${TEST_DDL_AUTO:create-drop}
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: ${TEST_FLYWAY_ENABLED:false}
+    locations: classpath:db/migration
+
+jwt:
+  secret: test-secret-test-secret-test-secret-test-secret-0123456789
+  expiration-ms: 3600000
+
+ledger:
+  fee:
+    rate: 0
+  retry:
+    max-attempts: 8
+  reconciliation:
+    outlier-z-score: 3.0
+    min-history: 5
+    rolling-window: 20
+    burst-window-seconds: 60
+    burst-count: 5
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
